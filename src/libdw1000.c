@@ -896,6 +896,20 @@ float dwGetReceivePower(dwDevice_t* dev) {
 	return calculatePower(C * twoPower17, N, dev->pulseFrequency);
 }
 
+void dwGetSignalLevel(dwDevice_t* dev, float* rxPower, float* fpPower, uint16_t* noise) {
+	uint8_t q[LEN_RX_FQUAL];
+	dwSpiRead(dev, RX_FQUAL, NO_SUB, q, LEN_RX_FQUAL);
+	float f1 = (float)dwSpiRead16(dev, RX_TIME, FP_AMPL1_SUB);
+	float f2 = (float)(q[FP_AMPL2_SUB] | (q[FP_AMPL2_SUB + 1] << 8));
+	float f3 = (float)(q[FP_AMPL3_SUB] | (q[FP_AMPL3_SUB + 1] << 8));
+	float C = (float)(q[CIR_PWR_SUB] | (q[CIR_PWR_SUB + 1] << 8));
+	float N = spiReadRxInfo(dev);
+
+	*rxPower = calculatePower(C * 131072.0f, N, dev->pulseFrequency);
+	*fpPower = calculatePower(f1 * f1 + f2 * f2 + f3 * f3, N, dev->pulseFrequency);
+	*noise = (uint16_t)(q[STD_NOISE_SUB] | (q[STD_NOISE_SUB + 1] << 8));
+}
+
 void dwEnableMode(dwDevice_t *dev, const uint8_t mode[]) {
 	dwSetDataRate(dev, mode[0]);
 	dwSetPulseFrequency(dev, mode[1]);

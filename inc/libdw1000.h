@@ -179,6 +179,10 @@ void dwClearTransmitStatus(dwDevice_t* dev);
 float dwGetReceiveQuality(dwDevice_t* dev);
 float dwGetFirstPathPower(dwDevice_t* dev);
 float dwGetReceivePower(dwDevice_t* dev);
+/* Receive power, first path power (dBm) and noise estimate (STD_NOISE) of
+ * the last frame in three SPI reads (dwGetReceivePower() and
+ * dwGetFirstPathPower() take six) */
+void dwGetSignalLevel(dwDevice_t* dev, float* rxPower, float* fpPower, uint16_t* noise);
 void dwEnableMode(dwDevice_t *dev, const uint8_t mode[]);
 void dwTune(dwDevice_t *dev);
 void dwHandleInterrupt(dwDevice_t *dev);
